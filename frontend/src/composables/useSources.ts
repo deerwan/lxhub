@@ -14,11 +14,7 @@ const SORT_KEY = 'lxh.sort'
 // 沙箱实测为真相源：实测可用/降级时，后端 ping 判「挂」不降权；
 // 仅当未实测或实测失败时，ping 挂才作为排序的反向权重。
 function pingBlocked(s: Source): boolean {
-  return (
-    s.api_alive === 'down' &&
-    s.probe_status !== 'usable' &&
-    s.probe_status !== 'degraded'
-  )
+  return s.api_alive === 'down' && s.probe_status !== 'usable' && s.probe_status !== 'degraded'
 }
 
 function loadSort(): SortState {
@@ -92,16 +88,10 @@ export function useSources() {
     })
   }
 
-  const rows = computed<Source[]>(() => {
-    const st = statusFilter.value
+  /** 类型筛选后的列表（不含状态筛选与搜索），用于计算状态标签数量 */
+  const typedList = computed<Source[]>(() => {
     const tp = typeFilter.value
-    const list = all.value.filter((s) => {
-      if (st === 'alive' && !s.is_alive) return false
-      if (st === 'dead' && s.is_alive) return false
-      if (st === 'down' && s.api_alive !== 'down') return false
-      if (st === 'probegood' && probeKey(s) !== 'usable') return false
-      if (st === 'probebad' && !['degraded', 'not-loadable'].includes(probeKey(s)))
-        return false
+    return all.value.filter((s) => {
       if (tp === 'all') return true
       if (!s.looks_valid) return false
       if (tp === 'source') return s.script_type === 'source'
@@ -109,18 +99,51 @@ export function useSources() {
       if (tp === 'src') return s.script_type !== 'companion'
       return true
     })
+  })
+
+  function matchStatus(s: Source, st: string): boolean {
+    if (st === 'alive') return !!s.is_alive
+    if (st === 'dead') return !s.is_alive
+    if (st === 'down') return s.api_alive === 'down'
+    if (st === 'probegood') return probeKey(s) === 'usable'
+    if (st === 'probebad') return ['degraded', 'not-loadable'].includes(probeKey(s))
+    return true
+  }
+
+  const statusCounts = computed(() => {
+    const list = typedList.value
+    const count = (st: string) => list.filter((s) => matchStatus(s, st)).length
+    return {
+      all: list.length,
+      alive: count('alive'),
+      down: count('down'),
+      dead: count('dead'),
+      probegood: count('probegood'),
+      probebad: count('probebad'),
+    }
+  })
+
+  const rows = computed<Source[]>(() => {
+    const list = typedList.value.filter((s) => matchStatus(s, statusFilter.value))
     const sorted = sortList(list)
     const query = q.value.trim()
     if (/^\d+$/.test(query)) {
       const n = parseInt(query, 10)
-      return n >= 1 && n <= sorted.length ? [{ ...sorted[n - 1], _no: n }] : []
+      const hit = sorted[n - 1]
+      return n >= 1 && hit ? [{ ...hit, _no: n }] : []
     }
     let result = sorted
     if (query) {
       const ql = query.toLowerCase()
       result = sorted.filter((s) => {
         const hay =
-          (s.name || '') + ' ' + (s.author || '') + ' ' + (s.description || '') + ' ' + (s.url || '')
+          (s.name || '') +
+          ' ' +
+          (s.author || '') +
+          ' ' +
+          (s.description || '') +
+          ' ' +
+          (s.url || '')
         return hay.toLowerCase().includes(ql)
       })
     }
@@ -164,6 +187,7 @@ export function useSources() {
     q,
     statusFilter,
     typeFilter,
+    statusCounts,
     rows,
     load,
     onSortChange,

@@ -1,10 +1,7 @@
-import { usePrefixStoreHook } from '@/store/modules/prefix'
-import type { prefixItem } from '@/store/types'
+import { usePrefixStore, type PrefixItem } from '@/stores/prefix'
 import type { SourcesResp } from '@/types'
 
-export type { prefixItem as Prefix } from '@/store/types'
-
-function hostMatch(url: string, p: prefixItem): boolean {
+function hostMatch(url: string, p: PrefixItem): boolean {
   const hosts = p.hosts || []
   if (!hosts.length) return true
   let h = ''
@@ -19,8 +16,8 @@ function hostMatch(url: string, p: prefixItem): boolean {
   })
 }
 
-export function curPrefix(): prefixItem | null {
-  return usePrefixStoreHook().current
+export function curPrefix(): PrefixItem | null {
+  return usePrefixStore().current
 }
 
 /** 复制 / 导出链接时，按需拼接镜像加速前缀 */
@@ -31,9 +28,9 @@ export function withPrefix(url: string): string {
 }
 
 export function setupPrefixes(list: SourcesResp['mirror_prefixes']): void {
-  usePrefixStoreHook().setup(list)
+  usePrefixStore().setup(list)
 }
 
 export function savePrefixPrefs(): void {
-  usePrefixStoreHook().savePrefs()
+  usePrefixStore().savePrefs()
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { ElCard } from 'element-plus'
 import { exportZipUrl } from '@/api/sources'
 import { useSources } from '@/composables/useSources'
 import { message } from '@/utils/message'
@@ -10,8 +11,7 @@ import SourceDetail from '@/components/SourceDetail.vue'
 
 defineOptions({ name: 'AdminSources' })
 
-const { rows, loading, q, statusFilter, typeFilter, load, onSortChange, openDetail } =
-  useSources()
+const { rows, loading, q, statusFilter, typeFilter, load, onSortChange, openDetail } = useSources()
 
 const dlgVisible = ref(false)
 const current = ref<Source | null>(null)

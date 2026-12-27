@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { usePrefixStoreHook } from '@/store/modules/prefix'
+import { ElButton, ElCard, ElCheckbox, ElInput, ElOption, ElSelect } from 'element-plus'
+import { usePrefixStore } from '@/stores/prefix'
 import { message } from '@/utils/message'
 
 const q = defineModel<string>('q', { default: '' })
@@ -8,7 +9,7 @@ const type = defineModel<string>('type', { default: 'src' })
 
 const emit = defineEmits<{ exportZip: [] }>()
 
-const prefix = usePrefixStoreHook()
+const prefix = usePrefixStore()
 
 function onPrefixChange(): void {
   prefix.savePrefs()

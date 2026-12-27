@@ -3,8 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <title>LX 音源</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>%VITE_APP_TITLE%</title>
+    <script>
+      // 在应用挂载前恢复主题，避免暗色模式下闪白。键名与 src/stores/app.ts 保持一致
+      ;(() => {
+        try {
+          const preferences = JSON.parse(localStorage.getItem('app') || '{}')
+          const isDark =
+            preferences.themeMode === 'dark'
+              ? true
+              : preferences.themeMode === 'light'
+                ? false
+                : // 未存主题模式（或为 auto）时跟随系统；isDark 用于兼容旧版本数据
+                  typeof preferences.isDark === 'boolean'
+                  ? preferences.isDark
+                  : window.matchMedia('(prefers-color-scheme: dark)').matches
+          document.documentElement.classList.toggle('dark', isDark)
+        } catch {
+          // 忽略：隐私模式下 localStorage 不可用等情况
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

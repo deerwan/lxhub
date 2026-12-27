@@ -1,5 +1,7 @@
-import { http } from '@/utils/http'
+import { request } from './request'
 import type { LocalExportStatus } from '@/types'
+
+const rawOptions = { requestOptions: { raw: true, silent: true } }
 
 export interface LocalExportResult {
   ok: boolean
@@ -15,12 +17,12 @@ export interface LocalExportResult {
 
 /** 状态 + 已导出的固定文件清单（只读，无需登录） */
 export function fetchLocalExportStatus(): Promise<LocalExportStatus> {
-  return http.get<LocalExportStatus>('/api/export/local', { silent: true })
+  return request.get<LocalExportStatus>('/export/local', rawOptions)
 }
 
 /** 立即导出一轮；后端不要求 enabled，方便先验证再开自动 */
 export function runLocalExport(): Promise<LocalExportResult> {
-  return http.post<LocalExportResult>('/api/export/local', { data: {} })
+  return request.post<LocalExportResult>('/export/local', {}, { requestOptions: { raw: true } })
 }
 
 /** 固定文件名的对外访问地址 */

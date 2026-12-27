@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { CircleClose, DataAnalysis, Refresh, Search } from '@element-plus/icons-vue'
+import { ElButton, ElCard, ElTooltip } from 'element-plus'
 import { cancelTask, fetchStatus, startTask, type TaskKind } from '@/api/status'
 import { useProgress } from '@/composables/useProgress'
 import { useStats } from '@/composables/useStats'
@@ -18,7 +19,8 @@ const probeAvailable = ref<boolean | null>(null)
 const probeTip = computed(() =>
   probeAvailable.value === false
     ? '当前运行环境未安装 Node ≥20，无法沙箱实测：容器部署需在镜像内安装 Node ≥20，或在本机安装后重试'
-    : '把收录的音源脚本放进 Node 沙箱真实取歌一次（固定测试歌曲，仅测可用性）')
+    : '把收录的音源脚本放进 Node 沙箱真实取歌一次（固定测试歌曲，仅测可用性）',
+)
 
 async function run(kind: TaskKind): Promise<void> {
   if (kind === 'probe' && probeAvailable.value === false) {

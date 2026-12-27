@@ -1,0 +1,122 @@
+/*
+ * 全局样式与设计变量。
+ * 布局尺寸、配色都走 CSS 变量，暗色模式在 html.dark 下覆盖。
+ */
+:root {
+  --app-header-height: 56px;
+  --app-sidebar-width: 224px;
+  --app-sidebar-collapsed-width: 64px;
+  /* 亮色主题：浅色侧栏 + 右侧细分割线，与白色顶栏、浅灰内容区统一 */
+  --app-sidebar-bg: #ffffff;
+  --app-sidebar-text: #606266;
+  --app-sidebar-border: #e4e7ed;
+  --app-sidebar-logo-color: #1f2937;
+  --app-sidebar-hover-text: var(--el-color-primary);
+  --app-sidebar-hover-bg: #f5f7fa;
+  --app-sidebar-active-text: #ffffff;
+  --app-sidebar-sub-active: var(--el-color-primary);
+  --app-body-bg: #f2f3f5;
+
+  /* 品牌色：覆盖 Element Plus 的 primary 色阶，换主色只需要改这几行 */
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #6690f2;
+  --el-color-primary-light-5: #92b1f6;
+  --el-color-primary-light-7: #bed2fa;
+  --el-color-primary-light-8: #d4e0fc;
+  --el-color-primary-light-9: #eaf0fe;
+  --el-color-primary-dark-2: #1e56c2;
+}
+
+html.dark {
+  /* 暗色主题：深色侧栏 + 浅色文字 */
+  --app-sidebar-bg: #15171a;
+  --app-sidebar-text: rgb(255 255 255 / 68%);
+  --app-sidebar-border: rgb(255 255 255 / 8%);
+  --app-sidebar-logo-color: #ffffff;
+  --app-sidebar-hover-text: #ffffff;
+  --app-sidebar-hover-bg: rgb(255 255 255 / 10%);
+  --app-sidebar-active-text: #ffffff;
+  --app-sidebar-sub-active: #ffffff;
+  --app-body-bg: var(--el-bg-color-page);
+
+  /* Element Plus 的暗色主题会重新声明 primary，所以这里要再覆盖一次 */
+  --el-color-primary: #5b8def;
+  --el-color-primary-light-3: #2f5bb5;
+  --el-color-primary-light-5: #274a91;
+  --el-color-primary-light-7: #1f386c;
+  --el-color-primary-light-8: #1b2f59;
+  --el-color-primary-light-9: #172646;
+  --el-color-primary-dark-2: #7ca1f3;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--app-body-bg);
+  color: var(--el-text-color-primary);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 路由进度条 */
+#nprogress .bar {
+  height: 3px;
+  background: var(--el-color-primary);
+}
+#nprogress .peg {
+  box-shadow:
+    0 0 10px var(--el-color-primary),
+    0 0 5px var(--el-color-primary);
+}
+
+/* 路由切换动画 */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+.fade-slide-leave-to {
+  opacity: 0;
+}
+
+/* 侧栏菜单配色。折叠后的子菜单是挂在 body 下的弹出层，所以这些规则写在全局 */
+.sidebar-menu,
+.sidebar-menu-popper {
+  --el-menu-bg-color: var(--app-sidebar-bg);
+  --el-menu-text-color: var(--app-sidebar-text);
+  --el-menu-hover-text-color: var(--app-sidebar-hover-text);
+  --el-menu-active-color: var(--app-sidebar-active-text);
+  --el-menu-hover-bg-color: var(--app-sidebar-hover-bg);
+}
+.sidebar-menu .el-menu-item.is-active,
+.sidebar-menu-popper .el-menu-item.is-active {
+  background-color: var(--el-color-primary);
+  color: var(--app-sidebar-active-text);
+}
+/* 子菜单里有选中项时，父级标题也高亮（侧栏折叠后靠它区分当前所在的分组） */
+.sidebar-menu .el-sub-menu.is-active > .el-sub-menu__title,
+.sidebar-menu-popper .el-sub-menu.is-active > .el-sub-menu__title {
+  color: var(--app-sidebar-sub-active);
+}
+.sidebar-menu-popper.el-menu--popup-container {
+  padding: 0;
+}
+
+/* 后端下发的 component 找不到页面时显示 */
+.missing-view {
+  padding: 48px 24px;
+  color: var(--el-text-color-secondary);
+  text-align: center;
+}

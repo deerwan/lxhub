@@ -1,6 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import {
+  ElButton,
+  ElCard,
+  ElForm,
+  ElFormItem,
+  ElIcon,
+  ElInput,
+  ElInputNumber,
+  ElSwitch,
+  ElTooltip,
+} from 'element-plus'
 import { getAdminConfig, setAdminConfig } from '@/api/auth'
 import { message } from '@/utils/message'
 import type { AdminConfigResp, AdminField } from '@/types'
@@ -224,7 +235,7 @@ const hasMirrors = computed(() =>
 )
 
 function fmtPrefix(p: unknown): string {
-  return typeof p === 'string' ? p : ((p as { prefix?: string })?.prefix || '')
+  return typeof p === 'string' ? p : (p as { prefix?: string })?.prefix || ''
 }
 
 function resetModels(): void {
@@ -377,7 +388,9 @@ onMounted(() => void load())
             <el-tooltip v-if="f.tip" :content="f.tip" placement="top">
               <el-icon class="field-tip"><QuestionFilled /></el-icon>
             </el-tooltip>
-            <span v-if="!hasMirrors" class="subgroup-warn">未配置GitHub 加速前缀，以下参数不会生效</span>
+            <span v-if="!hasMirrors" class="subgroup-warn"
+              >未配置GitHub 加速前缀，以下参数不会生效</span
+            >
           </div>
           <div class="subgroup-grid">
             <div v-for="c in f.children" :key="c.key" class="subgroup-item">

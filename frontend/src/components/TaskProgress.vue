@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ElCard, ElProgress } from 'element-plus'
 import type { ProgressView } from '@/composables/useProgress'
 
 defineProps<{ view: ProgressView }>()

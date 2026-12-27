@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ElButton, ElCard, ElTable, ElTableColumn, ElTag, ElTooltip } from 'element-plus'
 import { downloadUrl } from '@/api/sources'
 import {
   baseName,
@@ -25,8 +26,13 @@ const emit = defineEmits<{
   open: [id: number]
 }>()
 
-function onSortChange(e: { prop: string; order: 'ascending' | 'descending' | null }): void {
-  emit('sort', e.prop, e.order)
+function onSortChange(e: { prop: string | null; order: string | null }): void {
+  const order = e.order === 'ascending' || e.order === 'descending' ? e.order : null
+  emit('sort', e.prop ?? '', order)
+}
+
+function asSource(row: unknown): Source {
+  return row as Source
 }
 
 function download(id: number): void {
@@ -69,7 +75,11 @@ function tipBits(s: Source): string {
       <el-table-column prop="probe" label="实测" width="92" sortable="custom" align="center">
         <template #default="{ row }">
           <!-- 不用 raw-content：实测明细文本来自外网音源脚本（作者可控），按纯文本渲染防 XSS -->
-          <el-tooltip placement="top" :content="probeTip(row)" popper-class="probe-tip-popper">
+          <el-tooltip
+            placement="top"
+            :content="probeTip(asSource(row))"
+            popper-class="probe-tip-popper"
+          >
             <el-tag :type="PROBE_TAG[probeKey(row)]" size="small" effect="plain">
               {{ PROBE_TXT[probeKey(row)] }}
             </el-tag>
@@ -79,14 +89,24 @@ function tipBits(s: Source): string {
       <el-table-column prop="confidence" label="置信度" width="96" sortable="custom" align="center">
         <template #default="{ row }">
           <!-- 评分明细来自后端计算结果，纯文本渲染 -->
-          <el-tooltip placement="top" :content="confidenceTip(row)" popper-class="probe-tip-popper">
-            <el-tag :type="confidenceTag(row)" size="small" effect="plain">
-              {{ confidenceText(row) }}
+          <el-tooltip
+            placement="top"
+            :content="confidenceTip(asSource(row))"
+            popper-class="probe-tip-popper"
+          >
+            <el-tag :type="confidenceTag(asSource(row))" size="small" effect="plain">
+              {{ confidenceText(asSource(row)) }}
             </el-tag>
           </el-tooltip>
         </template>
       </el-table-column>
-      <el-table-column prop="name" label="名称" sortable="custom" min-width="240" show-overflow-tooltip>
+      <el-table-column
+        prop="name"
+        label="名称"
+        sortable="custom"
+        min-width="240"
+        show-overflow-tooltip
+      >
         <template #default="{ row }">
           <div class="name-cell">
             <span class="name-txt">{{ row.name || baseName(row.url) }}</span>
@@ -103,12 +123,15 @@ function tipBits(s: Source): string {
               <template #content>
                 <div v-for="(u, i) in row.mirrors" :key="i">{{ u }}</div>
               </template>
-              <el-tag size="small" type="info" effect="plain">+{{ row.mirrors.length }} 镜像</el-tag>
+              <el-tag size="small" type="info" effect="plain"
+                >+{{ row.mirrors.length }} 镜像</el-tag
+              >
             </el-tooltip>
             <el-tooltip v-if="(row.variants || []).length" placement="top">
               <template #content>
                 <div v-for="(v, i) in row.variants" :key="i">
-                  {{ v.origin_repo || v.url }}{{ v.version ? ' · v' + v.version : '' }}{{ v.is_alive ? '' : ' · 失效' }}
+                  {{ v.origin_repo || v.url }}{{ v.version ? ' · v' + v.version : ''
+                  }}{{ v.is_alive ? '' : ' · 失效' }}
                 </div>
               </template>
               <el-tag size="small" type="info" effect="plain">
@@ -146,7 +169,7 @@ function tipBits(s: Source): string {
       </el-table-column>
       <el-table-column prop="upd" label="更新" sortable="custom" width="110">
         <template #default="{ row }">
-          <span class="muted" :title="tipBits(row)">{{ rel(row).t }}</span>
+          <span class="muted" :title="tipBits(asSource(row))">{{ rel(asSource(row)).t }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="156" fixed="right">

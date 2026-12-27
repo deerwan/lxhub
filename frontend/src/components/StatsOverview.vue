@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ElCard } from 'element-plus'
+
 withDefaults(
   defineProps<{
     total?: string

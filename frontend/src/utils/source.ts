@@ -60,9 +60,7 @@ export const PROBE_TXT: Record<string, string> = {
 }
 
 /** 沙箱实测的排序/展示优先级：可用 > 降级 > 未测 > 失败 */
-export function probeKey(
-  s: Pick<Source, 'probe_status' | 'is_alive'> | null,
-): ProbeKey {
+export function probeKey(s: Pick<Source, 'probe_status' | 'is_alive'> | null): ProbeKey {
   const v = s?.probe_status
   if (v === 'usable') return 'usable'
   if (v === 'degraded') return 'degraded'
@@ -140,12 +138,18 @@ const CONF_LABELS: Record<string, string> = {
 }
 
 const QUALITY_TIP: Record<string, string> = {
-  matched: '达标', degraded: '降级', mismatch: '异常', refused: '拒绝核验',
-  unknown: '未判定', unverified: '未核验（未开 L2 音质核验）',
+  matched: '达标',
+  degraded: '降级',
+  mismatch: '异常',
+  refused: '拒绝核验',
+  unknown: '未判定',
+  unverified: '未核验（未开 L2 音质核验）',
 }
 
 const SPEC_TIP: Record<string, string> = {
-  high: '检出无损 / 高码率', verified: '仅核验到普通规格', none: '无规格数据',
+  high: '检出无损 / 高码率',
+  verified: '仅核验到普通规格',
+  none: '无规格数据',
 }
 
 /** 列表「置信度」列文本：只有实测可用且有分数时才显示数字 */
@@ -199,7 +203,7 @@ export function parseHosts(s: { api_hosts?: string | string[] }): string[] {
 
 export function baseName(u: string): string {
   try {
-    return decodeURIComponent(u.split('?')[0].split('/').pop() || '')
+    return decodeURIComponent((u.split('?')[0] ?? '').split('/').pop() || '')
   } catch {
     return u
   }

@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import ConfigForm from '@/components/ConfigForm.vue'
 import {
-  fetchLocalExportStatus,
-  localFileUrl,
-  runLocalExport,
-} from '@/api/localExport'
+  ElAlert,
+  ElButton,
+  ElCard,
+  ElDescriptions,
+  ElDescriptionsItem,
+  ElEmpty,
+  ElTable,
+  ElTableColumn,
+  ElTag,
+} from 'element-plus'
+import ConfigForm from '@/components/ConfigForm.vue'
+import { fetchLocalExportStatus, localFileUrl, runLocalExport } from '@/api/localExport'
 import { message } from '@/utils/message'
 import type { LocalExportStatus } from '@/types'
 
@@ -80,7 +87,12 @@ onMounted(() => void load())
         </el-descriptions-item>
       </el-descriptions>
 
-      <el-table v-if="status?.files?.length" :data="status.files" size="small" style="margin-top: 14px">
+      <el-table
+        v-if="status?.files?.length"
+        :data="status.files"
+        size="small"
+        style="margin-top: 14px"
+      >
         <el-table-column prop="rank" label="名次" width="70" />
         <el-table-column label="文件名" min-width="180">
           <template #default="{ row }">

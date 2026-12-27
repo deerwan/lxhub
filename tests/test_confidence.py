@@ -147,6 +147,8 @@ class DBConfidenceTest(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="lxh-conf-")
         self.path = os.path.join(self.tmp, "test.db")
         self.db = DB(self.path)
+        # DB 写入时按真实当前时间计算实测新鲜度，这里用相对当前时间的一天前，避免日历推进后过期
+        self.fresh = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)).isoformat()
 
     def tearDown(self):
         try:
@@ -172,13 +174,13 @@ class DBConfidenceTest(unittest.TestCase):
         lossless = {"container": "flac", "bitDepth": 24}
         self.db.update_probe(sid, "usable",
                              json.dumps(_detail(5, quality="matched", spec=lossless)),
-                             "sha", FRESH)
+                             "sha", self.fresh)
         row = self.db.get_source(sid)
         self.assertEqual(row["confidence"], 100)
         self.assertEqual(row["confidence_detail"]["success"], 5)
         self.assertEqual(row["confidence"], row["confidence_detail"]["score"])
         # 后来实测失败，分数必须归零，不能继续顶着旧高分
-        self.db.update_probe(sid, "degraded", json.dumps(_detail(0)), "sha", FRESH)
+        self.db.update_probe(sid, "degraded", json.dumps(_detail(0)), "sha", self.fresh)
         self.assertEqual(self.db.get_source(sid)["confidence"], 0)
 
     def test_backfill_legacy_rows_is_idempotent(self):
@@ -187,7 +189,7 @@ class DBConfidenceTest(unittest.TestCase):
         # 模拟老库：有实测结果但没有置信度列的值
         self.db._run(
             "UPDATE sources SET probe_status='usable', probe_detail=?, probe_checked=?,"
-            " confidence=0, confidence_detail='' WHERE id=?", (payload, FRESH, sid))
+            " confidence=0, confidence_detail='' WHERE id=?", (payload, self.fresh, sid))
         self.db._c.conn.close()
         self.db = DB(self.path)            # 重新打开 = 服务重启
         row = self.db.get_source(sid)
@@ -203,11 +205,11 @@ class DBConfidenceTest(unittest.TestCase):
         lossless = {"container": "flac", "bitDepth": 24}
         self.db.update_probe(high, "usable",
                              json.dumps(_detail(5, quality="matched", spec=lossless)),
-                             "s", FRESH)
-        self.db.update_probe(low, "usable", json.dumps(_detail(1)), "s", FRESH)
+                             "s", self.fresh)
+        self.db.update_probe(low, "usable", json.dumps(_detail(1)), "s", self.fresh)
         self.db.update_probe(dead, "usable",
                              json.dumps(_detail(5, quality="matched", spec=lossless)),
-                             "s", FRESH)
+                             "s", self.fresh)
         names = [r["name"] for r in self.db.list_sources()]
         self.assertEqual(names[:2], ["高分可用", "低分可用"])
         self.assertIn("未实测", names)
@@ -216,7 +218,7 @@ class DBConfidenceTest(unittest.TestCase):
     def test_prune_same_name_copies_keeps_high_confidence(self):
         # 同一仓库的同名两份：旧快照实测满分、新快照未实测，应保留旧的那份
         base = {"name": "同名音源", "origin_repo": "owner/repo",
-                "looks_valid": 1, "is_alive": 1, "last_alive": FRESH}
+                "looks_valid": 1, "is_alive": 1, "last_alive": self.fresh}
         old_url = "https://e/repo/V260907/a.js"
         new_url = "https://e/repo/V261010/a.js"
         self.db.upsert_source({**base, "url": old_url, "sha256": "h-old"})
@@ -225,7 +227,7 @@ class DBConfidenceTest(unittest.TestCase):
         self.db.update_probe(sid, "usable",
                              json.dumps(_detail(5, quality="matched",
                                                 spec={"container": "flac", "bitDepth": 24})),
-                             "s", FRESH)
+                             "s", self.fresh)
         self.assertEqual(self.db.prune_same_name_copies(), 1)
         urls = {r["url"] for r in self.db.all_sources_rows()}
         self.assertIn(old_url, urls)
@@ -235,7 +237,7 @@ class DBConfidenceTest(unittest.TestCase):
         a = {"name": "旧版", "is_alive": True, "confidence": 20, "valid_tier": "confirmed",
              "url": "https://e/V1/a.js", "version": "9.9.9", "last_alive": OLD}
         b = {"name": "新版", "is_alive": True, "confidence": 95, "valid_tier": "probable",
-             "url": "https://e/V2/a.js", "version": "1.0.0", "last_alive": FRESH}
+             "url": "https://e/V2/a.js", "version": "1.0.0", "last_alive": self.fresh}
         self.assertGreater(_group_rank(b), _group_rank(a))
         self.assertGreater(_copy_rank(b), _copy_rank(a))
         # 失效的高置信旧副本不能压过存活的低分副本

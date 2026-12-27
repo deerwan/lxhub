@@ -3,10 +3,11 @@
 FROM node:24-bookworm-slim AS webui
 
 WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+RUN npm install -g pnpm@12.16.1
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
-RUN npm run build
+RUN pnpm build
 
 FROM python:3.12-slim
 

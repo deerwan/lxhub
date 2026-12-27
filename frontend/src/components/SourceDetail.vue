@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import {
+  ElButton,
+  ElDescriptions,
+  ElDescriptionsItem,
+  ElDialog,
+  ElInput,
+  ElTag,
+  ElTooltip,
+} from 'element-plus'
 import {
   baseName,
   confidenceTag,
@@ -23,6 +32,21 @@ import type { ProbeDetail, ProbeRes, Source } from '@/types'
 
 const props = defineProps<{ source: Source | null; no?: number | null }>()
 const visible = defineModel<boolean>({ default: false })
+
+/** 窄屏下详情弹窗内的描述列表改为单列，避免两列挤在一起 */
+const isNarrow = ref(false)
+function updateNarrow(): void {
+  isNarrow.value = window.innerWidth < 640
+}
+
+onMounted(() => {
+  updateNarrow()
+  window.addEventListener('resize', updateNarrow)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateNarrow)
+})
 
 const shownUrl = computed(() => withPrefix(props.source?.url || ''))
 
@@ -99,8 +123,9 @@ function lineText(r: ProbeRes): string {
     if (r.quality && r.quality !== 'unknown') {
       bits.push(
         '音质' +
-          ({ matched: '达标', degraded: '降级', mismatch: '异常', refused: '被拒绝核验' }[r.quality] ||
-            r.quality),
+          ({ matched: '达标', degraded: '降级', mismatch: '异常', refused: '被拒绝核验' }[
+            r.quality
+          ] || r.quality),
       )
     }
     if (r.ms) bits.push(`耗时 ${r.ms}ms`)
@@ -135,11 +160,17 @@ const probeLines = computed<ProbeLine[]>(() => {
   <el-dialog
     v-model="visible"
     :title="source ? source.name || baseName(source.url) : '—'"
-    width="680px"
+    width="min(680px, calc(100vw - 24px))"
   >
     <div class="dlg-sub muted">{{ subText }}</div>
 
-    <el-descriptions :column="2" border size="small" style="margin-top: 12px">
+    <el-descriptions
+      class="detail-desc"
+      :column="isNarrow ? 1 : 2"
+      border
+      size="small"
+      style="margin-top: 12px"
+    >
       <el-descriptions-item label="可用状态">
         <el-tag v-if="source" :type="TAG_TYPE[statusKey(source)]" size="small">
           {{ STATUS_TXT[statusKey(source)] }}
@@ -151,7 +182,7 @@ const probeLines = computed<ProbeLine[]>(() => {
       <el-descriptions-item label="编号">第 {{ no ?? source?.id }} 条</el-descriptions-item>
     </el-descriptions>
 
-    <el-descriptions :column="1" border size="small" style="margin-top: 12px">
+    <el-descriptions class="detail-desc" :column="1" border size="small" style="margin-top: 12px">
       <el-descriptions-item label="沙箱实测">
         <template v-if="probeDetail">
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -197,7 +228,7 @@ const probeLines = computed<ProbeLine[]>(() => {
       </el-descriptions-item>
     </el-descriptions>
 
-    <el-descriptions :column="1" border size="small" style="margin-top: 12px">
+    <el-descriptions class="detail-desc" :column="1" border size="small" style="margin-top: 12px">
       <el-descriptions-item label="链接">
         <div class="url-box">
           <el-input :model-value="shownUrl" readonly size="small" />
@@ -213,23 +244,25 @@ const probeLines = computed<ProbeLine[]>(() => {
       <el-descriptions-item label="同名变体">
         <template v-if="variants.length">
           <div v-for="(v, i) in variants" :key="i" class="break muted">
-            {{ v.origin_repo || v.url }}{{ v.version ? ' · v' + v.version : '' }}{{ v.is_alive ? '' : ' · 失效' }}
+            {{ v.origin_repo || v.url }}{{ v.version ? ' · v' + v.version : ''
+            }}{{ v.is_alive ? '' : ' · 失效' }}
           </div>
         </template>
         <span v-else>—</span>
       </el-descriptions-item>
       <el-descriptions-item label="发现自">
-        <a
-          v-if="source?.origin_url"
-          :href="source.origin_url"
-          target="_blank"
-          rel="noopener"
-        >{{ source.origin_repo || '来源' }}</a>
+        <a v-if="source?.origin_url" :href="source.origin_url" target="_blank" rel="noopener">{{
+          source.origin_repo || '来源'
+        }}</a>
         <span v-else class="muted">外部直链</span>
       </el-descriptions-item>
       <el-descriptions-item label="大小">{{ fmtSize(source?.file_size) }}</el-descriptions-item>
-      <el-descriptions-item label="发现时间">{{ fmtFull(source?.first_seen || '') }}</el-descriptions-item>
-      <el-descriptions-item label="最近检测">{{ fmtFull(source?.last_checked || '') }}</el-descriptions-item>
+      <el-descriptions-item label="发现时间">{{
+        fmtFull(source?.first_seen || '')
+      }}</el-descriptions-item>
+      <el-descriptions-item label="最近检测">{{
+        fmtFull(source?.last_checked || '')
+      }}</el-descriptions-item>
       <el-descriptions-item label="SHA256">
         <span class="mono muted">{{ source?.sha256 || '—' }}</span>
       </el-descriptions-item>

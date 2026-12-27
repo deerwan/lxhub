@@ -37,10 +37,10 @@ export function useProgress(onDone: () => void) {
         ? '已取消'
         : '已完成'
       : p.kind === 'crawl'
-      ? '正在爬取'
-      : p.kind === 'probe'
-        ? '正在沙箱实测'
-        : '正在检测'
+        ? '正在爬取'
+        : p.kind === 'probe'
+          ? '正在沙箱实测'
+          : '正在检测'
     view.msg = (p.skipped_reason && p.kind === 'probe' ? p.skipped_reason : p.message) || ''
     view.elapsed = `已用时 ${fmtElapsed(p.elapsed || 0)}`
     const total = s.urls_total || 0

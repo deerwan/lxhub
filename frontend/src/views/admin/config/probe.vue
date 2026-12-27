@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ElAlert } from 'element-plus'
 import ConfigForm from '@/components/ConfigForm.vue'
 
 defineOptions({ name: 'AdminConfigProbe' })

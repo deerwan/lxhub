@@ -39,7 +39,7 @@ def _webui_index() -> Response:
     if index.is_file():
         return FileResponse(index, headers={"Cache-Control": "no-cache"})
     return Response(
-        "后台未构建：请在 frontend/ 目录执行 npm run build",
+        "后台未构建：请在 frontend/ 目录执行 pnpm build",
         status_code=404,
         media_type="text/html; charset=utf-8",
     )
@@ -516,6 +516,13 @@ async def admin_logout(req: Request):
     token = auth[7:] if auth.lower().startswith("bearer ") else ""
     SESSIONS.pop(token, None)
     return {"ok": True}
+
+
+@app.get("/api/admin/me")
+async def admin_me(req: Request):
+    """当前登录的后台管理员：用户名随环境变量 LXH_ADMIN_USER 配置变化。"""
+    _check_admin(req)
+    return {"username": ADMIN_USER}
 
 
 @app.get("/api/admin/config")
